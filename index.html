@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Law Finder</title>
+  <style>
+    :root {
+      --ink: #17233b;
+      --muted: #63718a;
+      --brand: #2457d6;
+      --brand-dark: #183c9b;
+      --pale: #eef3ff;
+      --line: #dfe5ef;
+      --paper: #ffffff;
+      --bg: #f5f7fb;
+      --green: #16805d;
+      --orange: #a95700;
+      --shadow: 0 10px 30px rgba(27, 43, 77, .08);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--bg); line-height: 1.6; }
+    a { color: var(--brand); }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+    .nav {
+      max-width: 1120px;
+      margin: auto;
+      min-height: 66px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .logo { font-weight: 800; color: var(--brand-dark); text-decoration: none; }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .94rem; }
+    .nav-links a:hover { color: var(--brand); }
+
+    .wrap { width: min(1120px, calc(100% - 36px)); margin: auto; }
+    .hero {
+      margin: 28px auto 24px;
+      padding: clamp(24px, 5vw, 48px);
+      color: #fff;
+      background: linear-gradient(120deg, #173b99, #3479e8);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.15; }
+    .hero p { max-width: 740px; margin: 0; color: #eaf0ff; }
+    .hero .tag { display: inline-block; margin-bottom: 12px; color: #d7e4ff; font-size: .9rem; }
+
+    .section { margin: 26px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 14px; }
+    h2 { margin: 0; font-size: 1.35rem; }
+    .sub { color: var(--muted); margin: 4px 0 0; font-size: .95rem; }
+
+    .search-box, .panel, .case-card, .saved-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .search-box { padding: 16px; display: flex; gap: 10px; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      padding: 11px 12px;
+      color: var(--ink);
+    }
+    input:focus, textarea:focus { outline: 3px solid #dce7ff; border-color: #7798ed; }
+    textarea { min-height: 100px; resize: vertical; }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      background: var(--brand);
+      color: white;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--brand-dark); }
+    .btn.secondary { background: #eaf0ff; color: var(--brand-dark); }
+    .btn.secondary:hover { background: #dbe6ff; }
+    .btn.danger { background: #fff0f0; color: #a12b2b; }
+    .btn.danger:hover { background: #ffe0e0; }
+
+    .case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .case-card {
+      padding: 18px;
+      text-align: left;
+      color: var(--ink);
+      transition: .15s ease;
+    }
+    .case-card:hover, .case-card.active {
+      border-color: #7e9bea;
+      box-shadow: 0 10px 28px rgba(36,87,214,.14);
+      transform: translateY(-2px);
+    }
+    .case-card h3 { margin: 8px 0; font-size: 1.05rem; }
+    .case-card p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .case-number { color: var(--brand); font-weight: 800; font-size: .82rem; }
+    .empty { color: var(--muted); padding: 16px; }
+
+    .detail-layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; }
+    .panel { padding: 20px; }
+    .panel h3 { margin: 0 0 10px; }
+    .panel h4 { margin: 18px 0 6px; }
+    .panel p { margin: 6px 0; }
+    .query-chip {
+      display: inline-block;
+      margin: 4px 5px 4px 0;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--pale);
+      color: var(--brand-dark);
+      font-size: .86rem;
+    }
+    .source-list { padding-left: 20px; }
+    .source-list li { margin: 8px 0; }
+    .verified {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: var(--green);
+      background: #e7f7f1;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .notice {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-left: 4px solid #e8a13b;
+      border-radius: 8px;
+      background: #fff8e9;
+      color: #654414;
+      font-size: .92rem;
+    }
+    .form-grid { display: grid; gap: 12px; }
+    label { display: block; font-weight: 700; margin-bottom: 5px; }
+    .saved-list { display: grid; gap: 12px; }
+    .saved-card { padding: 16px; }
+    .saved-card h3 { margin: 0 0 5px; font-size: 1rem; }
+    .saved-card p { margin: 7px 0; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .saved-card .saved-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .small { color: var(--muted); font-size: .85rem; }
+    footer { padding: 28px 0 40px; color: var(--muted); font-size: .9rem; }
+
+    @media (max-width: 780px) {
+      .case-grid { grid-template-columns: 1fr; }
+      .detail-layout { grid-template-columns: 1fr; }
+      .nav { align-items: flex-start; padding-top: 14px; padding-bottom: 12px; flex-direction: column; }
+      .nav-links { gap: 12px; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 24px, 1120px); }
+      .search-box { flex-direction: column; }
+      .search-box .btn { width: 100%; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a class="logo" href="#home">Digital Law Finder</a>
+      <div class="nav-links">
+        <a href="#scenarios">เลือกสถานการณ์</a>
+        <a href="#search">สืบค้น</a>
+        <a href="#save">บันทึกผล</a>
+        <a href="#saved">รายการที่บันทึก</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="home">
+      <span class="tag">เครื่องมือช่วยค้นคว้ากฎหมายสำหรับธุรกิจดิจิทัล</span>
+      <h1>ค้นประเด็นกฎหมาย<br>อย่างเป็นระบบ</h1>
+      <p>เลือกสถานการณ์ ดูคำค้นและประเด็นที่ควรตรวจสอบ พร้อมเปิดแหล่งอ้างอิงทางการ และบันทึกข้อค้นพบไว้ในอุปกรณ์ของคุณ</p>
+    </section>
+
+    <section class="section" id="search">
+      <div class="section-head">
+        <div>
+          <h2>ระบบสืบค้น</h2>
+          <p class="sub">ค้นจากชื่อสถานการณ์ คำถาม หรือคำค้นที่แนะนำ</p>
+        </div>
+      </div>
+      <form class="search-box" id="searchForm">
+        <input id="searchInput" type="search" placeholder="เช่น ข้อมูลลูกค้า, แพลตฟอร์ม, สัญญาออนไลน์" aria-label="คำค้น">
+        <button class="btn" type="submit">ค้นหาประเด็น</button>
+        <button class="btn secondary" type="button" id="clearSearch">ล้างคำค้น</button>
+      </form>
+    </section>
+
+    <section class="section" id="scenarios">
+      <div class="section-head">
+        <div>
+          <h2>เลือกสถานการณ์ธุรกิจดิจิทัล</h2>
+          <p class="sub">ตัวอย่างข้อมูล 3 รายการ พร้อมแหล่งข้อมูลทางการสำหรับตรวจสอบย้อนกลับ</p>
+        </div>
+        <span class="verified">ตัวอย่างอ้างอิงจากแหล่งทางการ</span>
+      </div>
+      <div class="case-grid" id="caseGrid"></div>
+      <div class="empty" id="noResults" hidden>ไม่พบสถานการณ์ที่ตรงกับคำค้น ลองใช้คำอื่น</div>
+    </section>
+
+    <section class="section" id="details">
+      <div class="section-head">
+        <div>
+          <h2>ประเด็นและแหล่งอ้างอิง</h2>
+          <p class="sub">ใช้เป็นจุดเริ่มต้นในการค้นคว้า แล้วตรวจสอบตัวบทและข้อเท็จจริงของธุรกิจเพิ่มเติม</p>
+        </div>
+      </div>
+      <div id="detailView"></div>
+    </section>
+
+    <section class="section" id="save">
+      <div class="section-head">
+        <div>
+          <h2>บันทึกผลการค้นคว้า</h2>
+          <p class="sub">ข้อมูลบันทึกในเบราว์เซอร์เครื่องนี้ ไม่ได้ส่งไปยังเซิร์ฟเวอร์</p>
+        </div>
+      </div>
+      <div class="panel">
+        <form class="form-grid" id="saveForm">
+          <div>
+            <label for="findingTitle">หัวข้อ/สถานการณ์</label>
+            <input id="findingTitle" required>
+          </div>
+          <div>
+            <label for="findingNotes">ข้อค้นพบ</label>
+            <textarea id="findingNotes" placeholder="สรุปประเด็นที่ค้นพบและสิ่งที่ต้องตรวจสอบต่อ"></textarea>
+          </div>
+          <div>
+            <label for="findingEvidence">หลักฐานอ้างอิง</label>
+            <textarea id="findingEvidence" placeholder="ระบุชื่อกฎหมาย หน่วยงาน ลิงก์ หรือข้อความที่ตรวจสอบ"></textarea>
+          </div>
+          <div>
+            <label for="findingCaution">ข้อควรระวัง</label>
+            <textarea id="findingCaution" placeholder="เช่น ข้อเท็จจริงเฉพาะธุรกิจอาจทำให้ผลการประเมินต่างกัน"></textarea>
+          </div>
+          <div>
+            <button class="btn" type="submit">บันทึกผล</button>
+            <span class="small" id="saveStatus" role="status"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="saved">
+      <div class="section-head">
+        <div>
+          <h2>รายการที่บันทึกไว้</h2>
+          <p class="sub">แก้ไขหรือลบได้โดยจัดการข้อมูลในแบบฟอร์มและบันทึกรายการใหม่</p>
+        </div>
+        <button class="btn danger" id="clearSaved" type="button">ลบทั้งหมด</button>
+      </div>
+      <div class="saved-list" id="savedList"></div>
+    </section>
+
+    <footer>
+      Digital Law Finder เป็นสื่อช่วยการศึกษา ไม่ใช่คำปรึกษาหรือคำวินิจฉัยทางกฎหมาย
+      ควรตรวจสอบกฎหมายฉบับล่าสุดและปรึกษาผู้เชี่ยวชาญเมื่อจำเป็น
+    </footer>
+  </main>
+
+  <script>
+    const scenarios = [
+      {
+        id: "personal-data",
+        title: "ร้านค้าออนไลน์เก็บข้อมูลลูกค้า",
+        summary: "ร้านค้าเก็บชื่อ เบอร์โทร ที่อยู่จัดส่ง และประวัติการสั่งซื้อ",
+        question: "ธุรกิจควรตรวจสอบอะไรเมื่อเก็บ ใช้ หรือเปิดเผยข้อมูลส่วนบุคคลของลูกค้า?",
+        terms: ["เก็บข้อมูลลูกค้า", "ฐานการประมวลผล", "แจ้งรายละเอียดการเก็บข้อมูล", "สิทธิของเจ้าของข้อมูล"],
+        issues: [
+          "ระบุประเภทข้อมูล วัตถุประสงค์ และผู้ที่เข้าถึงข้อมูลให้ชัดเจน",
+          "ตรวจสอบฐานทางกฎหมายและหน้าที่แจ้งรายละเอียดตามกรณี ไม่ควรสมมติว่าต้องใช้ความยินยอมทุกกรณี",
+          "กำหนดระยะเวลาเก็บรักษา มาตรการรักษาความปลอดภัย และช่องทางรองรับคำขอของเจ้าของข้อมูล"
+        ],
+        caution: "ประเมินตามข้อมูลที่เก็บ วัตถุประสงค์ วิธีใช้ และบทบาทของธุรกิจจริง ตรวจสอบตัวบทและประกาศที่เกี่ยวข้องก่อนนำไปใช้",
+        sources: [
+          {
+            title: "พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 — สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล",
+            url: "[pdpc](https://www.pdpc.or.th/1540/)"
+          }
+        ]
+      },
+      {
+        id: "digital-platform",
+        title: "แพลตฟอร์มจับคู่ผู้ซื้อกับผู้ขาย",
+        summary: "ธุรกิจให้ผู้ขายลงสินค้าและให้ผู้ซื้อทำรายการผ่านแพลตฟอร์ม",
+        question: "บริการเข้าข่ายธุรกิจบริการแพลตฟอร์มดิจิทัลที่มีหน้าที่แจ้งข้อมูลหรือไม่?",
+        terms: ["แพลตฟอร์มดิจิทัล", "หน้าที่แจ้ง ETDA", "ตลาดออนไลน์", "ผู้ให้บริการแพลตฟอร์ม"],
+        issues: [
+          "ตรวจสอบลักษณะบริการและบทบาทของผู้ให้บริการว่าเข้าองค์ประกอบตามกฎหมายหรือไม่",
+          "ตรวจสอบข้อยกเว้น เกณฑ์ และประกาศที่เกี่ยวข้อง ไม่ควรสรุปจากคำว่า “แพลตฟอร์ม” เพียงอย่างเดียว",
+          "หากเข้าเกณฑ์ ให้ตรวจสอบขั้นตอนการแจ้งข้อมูลและหน้าที่ที่ใช้กับบริการประเภทนั้น"
+        ],
+        caution: "การเข้าข่ายและหน้าที่อาจขึ้นกับรูปแบบบริการ ขนาด และประกาศที่เกี่ยวข้อง ให้ตรวจสอบหลักเกณฑ์ปัจจุบันจาก ETDA",
+        sources: [
+          {
+            title: "กฎหมายและหลักเกณฑ์บริการแพลตฟอร์มดิจิทัล — ETDA",
+            url: "[etda](https://www.etda.or.th/th/regulator/Digitalplatform/law.aspx)"
+          },
+          {
+            title: "พระราชกฤษฎีกาการประกอบธุรกิจบริการแพลตฟอร์มดิจิทัลที่ต้องแจ้งให้ทราบ พ.ศ. 2565 — ETDA",
+            url: "https://www.etda.or.th/getattachment/40875cd4-39f4-478a-a386-f5e17a4709df/%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%81%E0%B8%A4%E0%B8%A9%E0%B8%8E%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%AD%E0%B8%9A%E0%B8%98%E0%B8%A3%E0%B8%81%E0%B8%88%E0%B8%9A%E0%B8%A3%E0%B%81%E0%B8%B2%E0%B8%A3%E0%B9%81%E0%B8%9E%E0%B8%A5%E0%B8%95%E0%B8%9F%E0%B8%AD%E0%B8%A3%E0%B8%A1%E0%B8%94%E0%B8%88%E0%B8%97%E0%B8%A5%E0%B8%97%E0%B8%95%E0%B8%AD%E0%B8%87%E0%B9%81%E0%B8%88%E0%B8%87%E0%B9%83.aspx"
+          }
+        ]
+      },
+      {
+        id: "online-contract",
+        title: "ทำสัญญาหรือรับคำสั่งซื้อทางออนไลน์",
+        summary: "ธุรกิจใช้เว็บไซต์หรือแอปเพื่อรับข้อเสนอ ยืนยันคำสั่งซื้อ และเก็บเอกสารอิเล็กทรอนิกส์",
+        question: "ควรตรวจสอบอะไรเกี่ยวกับข้อความและหลักฐานอิเล็กทรอนิกส์ในกระบวนการทำสัญญา?",
+        terms: ["สัญญาอิเล็กทรอนิกส์", "หลักฐานคำสั่งซื้อ", "ข้อความข้อมูล", "ธุรกรรมทางอิเล็กทรอนิกส์"],
+        issues: [
+          "ตรวจสอบกฎหมายว่าด้วยธุรกรรมทางอิเล็กทรอนิกส์และข้อยกเว้นที่เกี่ยวข้อง",
+          "ออกแบบขั้นตอนให้เก็บข้อความ เวลา การยืนยันตัวตน และประวัติรายการได้เหมาะสม",
+          "ทบทวนเงื่อนไขการซื้อขาย การแสดงข้อมูล และหลักฐานการยอมรับเงื่อนไข"
+        ],
+        caution: "การมีข้อมูลอิเล็กทรอนิกส์ไม่ได้แปลว่ากระบวนการทุกแบบเพียงพอในทุกกรณี ควรตรวจสอบความน่าเชื่อถือและข้อกำหนดเฉพาะของธุรกรรม",
+        sources: [
+          {
+            title: "กฎหมายธุรกรรมทางอิเล็กทรอนิกส์ — ETDA",
+            url: "[etda](https://www.etda.or.th/th/Useful-Resource/laws-sharing.aspx)"
+          },
+          {
+            title: "พระราชบัญญัติว่าด้วยธุรกรรมทางอิเล็กทรอนิกส์ พ.ศ. 2544 — ETDA",
+            url: "https://www.etda.or.th/getattachment/c3648f85-ac4c-4a9f-a87e-a28f877bb11e/Electronic-Business-Act-1.aspx"
+          }
+        ]
+      }
+    ];
+
+    const caseGrid = document.getElementById("caseGrid");
+    const detailView = document.getElementById("detailView");
+    const searchInput = document.getElementById("searchInput");
+    const noResults = document.getElementById("noResults");
+    let activeId = scenarios[0].id;
+    let currentFilter = "";
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[ch]);
+    }
+
+    function renderCards() {
+      const filtered = scenarios.filter(item => {
+        const text = [
+          item.title, item.summary, item.question,
+          ...item.terms, ...item.issues
+        ].join(" ").toLowerCase();
+        return text.includes(currentFilter.toLowerCase());
+      });
+
+      caseGrid.innerHTML = filtered.map((item, index) => `
+        <button type="button" class="case-card ${item.id === activeId ? "active" : ""}"
+          data-id="${escapeHTML(item.id)}" aria-pressed="${item.id === activeId}">
+          <span class="case-number">กรณีตัวอย่าง ${index + 1}</span>
+          <h3>${escapeHTML(item.title)}</h3>
+          <p>${escapeHTML(item.summary)}</p>
+        </button>
+      `).join("");
+
+      noResults.hidden = filtered.length > 0;
+      caseGrid.querySelectorAll(".case-card").forEach(button => {
+        button.addEventListener("click", () => {
+          activeId = button.dataset.id;
+          renderCards();
+          renderDetails();
+        });
+      });
+
+      if (filtered.length && !filtered.some(item => item.id === activeId)) {
+        activeId = filtered[0].id;
+        renderCards();
+        renderDetails();
+      }
+    }
+
+    function renderDetails() {
+      const item = scenarios.find(entry => entry.id === activeId) || scenarios[0];
+      detailView.innerHTML = `
+        <div class="detail-layout">
+          <article class="panel">
+            <span class="verified">ตัวอย่างข้อมูลอ้างอิงแล้ว</span>
+            <h3 style="margin-top:12px">${escapeHTML(item.title)}</h3>
+            <p><strong>คำถามทางกฎหมาย:</strong> ${escapeHTML(item.question)}</p>
+            <h4>คำค้นแนะนำ</h4>
+            <div>${item.terms.map(term => `<span class="query-chip">${escapeHTML(term)}</span>`).join("")}</div>
+            <h4>ประเด็นที่ควรตรวจสอบ</h4>
+            <ul>${item.issues.map(issue => `<li>${escapeHTML(issue)}</li>`).join("")}</ul>
+            <div class="notice"><strong>ข้อควรระวัง:</strong> ${escapeHTML(item.caution)}</div>
+          </article>
+          <aside class="panel">
+            <h3>แหล่งอ้างอิง</h3>
+            <p class="sub">เปิดอ่านและตรวจสอบข้อความจากหน่วยงานเจ้าของข้อมูล</p>
+            <ol class="source-list">
+              ${item.sources.map(source => `
+                <li><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">
+                  ${escapeHTML(source.title)}
+                </a></li>
+              `).join("")}
+            </ol>
+            <p class="small">ก่อนนำไปใช้อ้างอิง ให้ตรวจสอบฉบับกฎหมาย ประกาศ และวันที่มีผลใช้บังคับจากแหล่งต้นทาง</p>
+          </aside>
+        </div>
+      `;
+      document.getElementById("findingTitle").value = item.title;
+      document.getElementById("findingEvidence").value =
+        item.sources.map(source => `${source.title} — ${source.url}`).join("\\n");
+      document.getElementById("findingCaution").value = item.caution;
+    }
+
+    function getSaved() {
+      try { return JSON.parse(localStorage.getItem("dlf-saved") || "[]"); }
+      catch { return []; }
+    }
+
+    function renderSaved() {
+      const saved = getSaved();
+      const list = document.getElementById("savedList");
+      if (!saved.length) {
+        list.innerHTML = '<div class="panel small">ยังไม่มีรายการที่บันทึก</div>';
+        return;
+      }
+      list.innerHTML = saved.map(entry => `
+        <article class="saved-card">
+          <div class="saved-actions">
+            <h3>${escapeHTML(entry.title)}</h3>
+            <button class="btn danger" type="button" data-delete="${escapeHTML(entry.id)}">ลบรายการ</button>
+          </div>
+          <div class="small">บันทึกเมื่อ ${escapeHTML(entry.date)}</div>
+          <p><strong>ข้อค้นพบ:</strong> ${escapeHTML(entry.notes || "—")}</p>
+          <p><strong>หลักฐานอ้างอิง:</strong> ${escapeHTML(entry.evidence || "—")}</p>
+          <p><strong>ข้อควรระวัง:</strong> ${escapeHTML(entry.caution || "—")}</p>
+        </article>
+      `).join("");
+
+      list.querySelectorAll("[data-delete]").forEach(button => {
+        button.addEventListener("click", () => {
+          const remaining = getSaved().filter(entry => entry.id !== button.dataset.delete);
+          localStorage.setItem("dlf-saved", JSON.stringify(remaining));
+          renderSaved();
+        });
+      });
+    }
+
+    document.getElementById("searchForm").addEventListener("submit", event => {
+      event.preventDefault();
+      currentFilter = searchInput.value.trim();
+      renderCards();
+      document.getElementById("scenarios").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("clearSearch").addEventListener("click", () => {
+      searchInput.value = "";
+      currentFilter = "";
+      renderCards();
+      renderDetails();
+    });
+
+    document.getElementById("saveForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const entry = {
+        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+        title: document.getElementById("findingTitle").value.trim(),
+        notes: document.getElementById("findingNotes").value.trim(),
+        evidence: document.getElementById("findingEvidence").value.trim(),
+        caution: document.getElementById("findingCaution").value.trim(),
+        date: new Date().toLocaleString("th-TH")
+      };
+      const saved = getSaved();
+      saved.unshift(entry);
+      localStorage.setItem("dlf-saved", JSON.stringify(saved));
+      document.getElementById("findingNotes").value = "";
+      document.getElementById("saveStatus").textContent = "บันทึกผลแล้ว";
+      renderSaved();
+      setTimeout(() => document.getElementById("saveStatus").textContent = "", 2500);
+    });
+
+    document.getElementById("clearSaved").addEventListener("click", () => {
+      if (getSaved().length && confirm("ต้องการลบรายการที่บันทึกทั้งหมดหรือไม่?")) {
+        localStorage.removeItem("dlf-saved");
+        renderSaved();
+      }
+    });
+
+    renderCards();
+    renderDetails();
+    renderSaved();
+  </script>
+</body>
+</html>
